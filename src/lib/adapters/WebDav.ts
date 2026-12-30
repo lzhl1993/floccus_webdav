@@ -67,6 +67,7 @@ export default class WebDavAdapter extends CachingAdapter {
       bookmark_file_folder: '',
       bookmark_file_type: 'konode',
       konode_device_id: '',
+      konode_last_encrypted: null,
       includeCredentials: false,
       allowRedirects: false,
       passphrase: '',
@@ -432,11 +433,15 @@ export default class WebDavAdapter extends CachingAdapter {
     const initialTreeHashBefore = this.initialTreeHash
     const konodePreviousBefore = this.konodePrevious
     const treeBefore = this.bookmarksCache
+    const konodeLastEncryptedBefore = this.server.konode_last_encrypted
 
     try {
       this.bookmarksCache = this.bookmarksCache.clone(false)
       const newTreeHash = await this.bookmarksCache.hash(this.hashSettings)
-      if (newTreeHash !== this.initialTreeHash || this.alwaysUpload || this.mustWriteFile()) {
+      const wantEncrypted = Boolean(this.server.passphrase)
+      const konodeFormChanged = this.server.bookmark_file_type === 'konode' &&
+        this.server.konode_last_encrypted !== wantEncrypted
+      if (newTreeHash !== this.initialTreeHash || this.alwaysUpload || this.mustWriteFile() || konodeFormChanged) {
         this.alwaysUpload = false
         const fullUrl = this.getBookmarkURL()
         const fileTree = this.getFileTree()
@@ -457,6 +462,7 @@ export default class WebDavAdapter extends CachingAdapter {
           // Rebuild the deletion baseline from what was just written.
           const parsedWritten = await parseKonodePacket(JSON.parse(packet) as KonodePacket, this.server.passphrase || undefined)
           this.konodePrevious = parsedWritten.previous
+          this.server.konode_last_encrypted = wantEncrypted
           this.initialTreeHash = newTreeHash
           this.committed = true
           return newTreeHash
@@ -479,6 +485,7 @@ export default class WebDavAdapter extends CachingAdapter {
       this.alwaysUpload = alwaysUploadBefore
       this.initialTreeHash = initialTreeHashBefore
       this.konodePrevious = konodePreviousBefore
+      this.server.konode_last_encrypted = konodeLastEncryptedBefore
       this.bookmarksCache = treeBefore
       throw e
     }
