@@ -43,7 +43,8 @@ export const DEVICE_TABS_NEXTCLOUD_FOLDER = '/Device tabs'
 export const DEVICE_TABS_COLLECTION = 'Floccus Device Tabs'
 
 export function getQuickUseCases(isBrowser: boolean): TQuickUseCase[] {
-  return isBrowser ? QUICK_USE_CASES : QUICK_USE_CASES.filter(u => !TAB_USE_CASES.includes(u))
+  // Mobile fork syncs Konode bookmarks only.
+  return isBrowser ? QUICK_USE_CASES : ['bookmarks']
 }
 
 /**

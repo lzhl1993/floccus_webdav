@@ -177,7 +177,7 @@
     "message": "E061：S3 存储桶 `{0}` 不存在。请检查存储桶名称、端点 URL 和区域。"
   },
   "LabelWebdavurl": {
-    "message": "WebDAV URL"
+    "message": "WebDAV 地址"
   },
   "DescriptionWebdavurl": {
     "message": "例如使用 NextCloud：https://your-domain.com/remote.php/webdav/"
@@ -197,12 +197,12 @@
   "DescriptionBookmarksfile": {
     "message": "书签文件在服务器上的路径，相对于你的 WebDAV URL（路径中的所有文件必须已经存在）。如，personal_stuff/bookmarks.xbel"
   },
- "DescriptionBookmarksfilegoogle": {
-   "message": "Google 云盘中的书签文件的文件名。不要输入完整文件路径，只输入文件名。请确保该文件名在你的云盘中是独有的。如，mybookmarks.xbel"
- },
- "DescriptionBookmarksfiledropbox": {
-   "message": "将存放在 Dropbox 中的书签文件的文件名。不要输入完整的文件路径，只输入文件名。确保该文件名在 Dropbox 中是唯一的。例如：mybookmarks.xbel"
- },
+  "DescriptionBookmarksfilegoogle": {
+    "message": "Google 云盘中的书签文件的文件名。不要输入完整文件路径，只输入文件名。请确保该文件名在你的云盘中是独有的。如，mybookmarks.xbel"
+  },
+  "DescriptionBookmarksfiledropbox": {
+    "message": "将存放在 Dropbox 中的书签文件的文件名。不要输入完整的文件路径，只输入文件名。确保该文件名在 Dropbox 中是唯一的。例如：mybookmarks.xbel"
+  },
   "DescriptionBookmarksfilegit": {
     "message": "相对于你的 Git 存储库根目录的书签文件路径 (路径中的所有文件夹必须都已存在)。如，personal_stuff/bookmarks.xbel"
   },
@@ -372,13 +372,13 @@
     "message": "兼容旧选项的 Bookmarks 应用的最低版本为 v0.11 。它会使用包含文件路径的标签模拟文件夹。新配置不建议使用旧选项。"
   },
   "LabelAdapterwebdav": {
-    "message": "WebDAV 分享"
+    "message": "WebDAV"
   },
   "DescriptionAdapterwedavexamples": {
     "message": "例如：Koofr、pCloud、IceDrive、kDrive、MagentaCLOUD、Disroot、Mailbox.org、Synology NAS、GMX、WEB.DE"
   },
   "DescriptionAdapterwebdav": {
-    "message": "将书签存储在所提供 WebDAV 分享中的一个文件内来同步书签。此选项没有伴随的 web 用户界面，但任何兼容 WebDAV 的服务器都可，不管是自托管的还是托管的。它可以同步 http、ftp、数据、文件和 javascript 书签。使用此选项时你可以选择使用端到端加密。"
+    "message": "与Konode同步书签"
   },
   "LabelAddaccount": {
     "message": "添加配置"
@@ -670,10 +670,10 @@
     "message": "您已连接 Dropbox 账户，可将书签同步文件存储在 Dropbox 中。"
   },
   "LabelPassphrase": {
-    "message": "密码"
+    "message": "加密密码"
   },
   "DescriptionPassphrase": {
-    "message": "设置用于加密书签文件的密码短语，如果未设置密码短语，则不会运行加密。"
+    "message": "设置用于加密书签文件的密码短语；留空则不会加密。"
   },
   "LabelClientcert": {
     "message": "发送客户端凭据"
@@ -747,10 +747,10 @@
   "LabelMobilesettings": {
     "message": "移动设置"
   },
-  "LabelContinuefloccus":{
+  "LabelContinuefloccus": {
     "message": "继续到 floccus"
   },
-  "LabelAbout":{
+  "LabelAbout": {
     "message": "关于"
   },
   "LabelCurrentversion": {
@@ -814,7 +814,7 @@
     "message": "希望同步如何工作？"
   },
   "LabelAccountcreated": {
-    "message": "创建了配置"
+    "message": "配置已创建"
   },
   "DescriptionAccountcreated": {
     "message": "还有一件事：同步不是备份。确保定期备份你的书签。\n\n另外，不支持将 floccus 与浏览器内置的书签同步结合使用，这样做的结果会造成书签重复。"
@@ -843,7 +843,7 @@
   "LabelExportBookmarks": {
     "message": "导出书签"
   },
-  "DescriptionExportBookmarks" : {
+  "DescriptionExportBookmarks": {
     "message": "你可以将此配置文件内所有书签导出为兼容所有主流浏览器的 HTML 文件"
   },
   "LabelShareitem": {
@@ -924,25 +924,25 @@
   "DescriptionReportproblem": {
     "message": "如果你想直接就具体问题联系开发者，可以访问："
   },
-  "LabelAdapterKarakeep":  {
+  "LabelAdapterKarakeep": {
     "message": "Karakeep"
   },
-  "DescriptionAdapterKarakeep":  {
+  "DescriptionAdapterKarakeep": {
     "message": "用开源的自托管应用 Karakeep 同步你的书签。它只能同步 http 书签。此选项无法使用端到端加密且不支持跨同步保留书签顺序。"
   },
-  "LabelApiKey":  {
+  "LabelApiKey": {
     "message": "API 密钥"
   },
-  "LabelKarakeepurl":  {
+  "LabelKarakeepurl": {
     "message": "Karakeep 服务器 URL"
   },
   "LabelKarakeepconnectionerror": {
     "message": "连接 Karakeep 服务器失败"
   },
-  "LabelAdapterlinkwarden":  {
+  "LabelAdapterlinkwarden": {
     "message": "Linkwarden"
   },
-  "DescriptionAdapterlinkwarden":  {
+  "DescriptionAdapterlinkwarden": {
     "message": "使用开源的 Linkwarden 应用同步您的书签，该应用既可以部署在您自己的服务器上，也可以通过 cloud.linkwarden.app 托管在云端。它仅支持同步 http、ftp 和 javascript 书签。 此选项无法使用端到端加密。它会保留您在 Linkwarden 2.17 或更高版本中的书签排序，其中文件夹始终位于书签之上。"
   },
   "LabelSyncOrderLinkwarden": {
@@ -951,10 +951,10 @@
   "DescriptionSyncOrderLinkwarden": {
     "message": "需要 Linkwarden 2.17 或更高版本。由于 Linkwarden 无法在链接之间插入收藏集，因此文件夹始终位于书签上方，且按 Linkwarden 侧边栏的顺序排列。 若要为现有配置文件启用此功能，请先在关闭该功能的情况下同步一次，然后开启该功能，并在下次同步时使用“向上推一次”操作。否则，Linkwarden 的排序（最新项在前）将覆盖您本地书签的排序。此操作仅需在首次启用该功能的设备上进行。"
   },
-  "LabelLinkwardenurl":  {
+  "LabelLinkwardenurl": {
     "message": "Linkwarden 服务器 URL"
   },
-  "LabelAccesstoken":  {
+  "LabelAccesstoken": {
     "message": "访问令牌"
   },
   "LabelLinkwardenconnectionerror": {
@@ -975,7 +975,7 @@
   "LabelOpeninnewtab": {
     "message": "在新标签中打开此视图"
   },
-  "LabelFaq":{
+  "LabelFaq": {
     "message": "查看常见问题解答"
   },
   "StatusSyncingfailed": {
@@ -1070,5 +1070,113 @@
   },
   "NotificationPendingChangesTitle": {
     "message": "{0} 需要同步"
+  },
+  "DescriptionKonodeSync": {
+    "message": "与Konode同步书签"
+  },
+  "LabelNewProfile": {
+    "message": "新建配置"
+  },
+  "LabelQuickSetup": {
+    "message": "快速设置"
+  },
+  "DescriptionQuickSetup": {
+    "message": "告诉 floccus 你想做什么以及书签存放在哪里。其余设置会由 floccus 自动选择，你也可以在创建前先查看。"
+  },
+  "LabelAdvancedSetup": {
+    "message": "高级设置"
+  },
+  "DescriptionAdvancedSetup": {
+    "message": "从所有同步方式中选择，并自行配置每一项设置。"
+  },
+  "LabelSetupImport": {
+    "message": "我已使用 floccus 同步到其他设备"
+  },
+  "DescriptionSetupImport": {
+    "message": "在另一台设备上导出配置，然后在这里导入，让两台设备使用相同的设置。"
+  },
+  "LabelQuickUseCase": {
+    "message": "你想做什么？"
+  },
+  "LabelQuickUseCasebookmarks": {
+    "message": "同步我的书签"
+  },
+  "DescriptionQuickUseCasebookmarks": {
+    "message": "在所有浏览器和设备上保持同一个书签文件夹的内容一致。"
+  },
+  "LabelQuickUseCasetabsViewer": {
+    "message": "显示其他设备的标签页"
+  },
+  "DescriptionQuickUseCasetabsViewer": {
+    "message": "将其他设备备份的标签页下载到书签文件夹中，每台设备一个文件夹。"
+  },
+  "LabelQuickTargetEncryption": {
+    "message": "是否加密书签？"
+  },
+  "LabelQuickTargetFolder": {
+    "message": "你想同步哪个书签文件夹？"
+  },
+  "LabelQuickTargetDevice": {
+    "message": "这台设备叫什么？"
+  },
+  "LabelQuickSummary": {
+    "message": "准备创建配置"
+  },
+  "DescriptionQuickSummary": {
+    "message": "之后可以在配置设置中更改这些内容，也可以现在点击“自定义”立即修改。"
+  },
+  "LabelQuickSummaryService": {
+    "message": "同步方式"
+  },
+  "LabelQuickSummaryAccount": {
+    "message": "账号"
+  },
+  "LabelQuickSummaryTriggers": {
+    "message": "同步时机"
+  },
+  "LabelQuickSummaryManual": {
+    "message": "仅在手动启动时"
+  },
+  "LabelCustomize": {
+    "message": "自定义"
+  },
+  "LabelCreate": {
+    "message": "创建"
+  },
+  "LabelYes": {
+    "message": "是"
+  },
+  "LabelNo": {
+    "message": "否"
+  },
+  "LabelEncrypt": {
+    "message": "加密我的书签"
+  },
+  "DescriptionEncrypt": {
+    "message": "上传前使用密码短语加密书签，只有你的设备能够读取。"
+  },
+  "LabelQuickProfilebookmarks": {
+    "message": "书签"
+  },
+  "LabelQuickProfiletabsViewer": {
+    "message": "其他设备的标签页"
+  },
+  "LabelQuickProfiletabsBackup": {
+    "message": "标签页备份（{0}）"
+  },
+  "LabelDeviceName": {
+    "message": "设备名称"
+  },
+  "DescriptionDeviceName": {
+    "message": "服务器上存放此设备标签页的文件夹名称。"
+  },
+  "DescriptionLoginfailed": {
+    "message": "登录失败：{0}"
+  },
+  "LabelTabsViewerFolder": {
+    "message": "来自其他设备的标签页"
+  },
+  "DescriptionApiKeyKarakeep": {
+    "message": "API 密钥需要以下权限：书签：读取/写入，列表：读取/写入。其余权限可以设为无。"
   }
 }

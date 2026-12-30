@@ -24,36 +24,6 @@
         </v-card-title>
         <v-card-text>{{ t('DescriptionQuickSetup') }}</v-card-text>
       </v-card>
-      <v-card
-        outlined
-        class="mb-4"
-        @click="startSetup('advanced')">
-        <v-card-title>
-          <v-icon
-            left
-            color="primary"
-            aria-hidden="true">
-            mdi-tune
-          </v-icon>
-          {{ t('LabelAdvancedSetup') }}
-        </v-card-title>
-        <v-card-text>{{ t('DescriptionAdvancedSetup') }}</v-card-text>
-      </v-card>
-      <v-card
-        outlined
-        class="mb-0"
-        :to="{ name: 'IMPORTEXPORT' }">
-        <v-card-title>
-          <v-icon
-            left
-            color="primary"
-            aria-hidden="true">
-            mdi-import
-          </v-icon>
-          {{ t('LabelSetupImport') }}
-        </v-card-title>
-        <v-card-text>{{ t('DescriptionSetupImport') }}</v-card-text>
-      </v-card>
     </v-card>
     <v-stepper
       v-else
@@ -129,16 +99,6 @@
                     </div>
                   </template>
                 </v-radio>
-                <div
-                  v-if="a.type === 'webdav'"
-                  class="caption ps-8 mb-2">
-                  {{ t('DescriptionAdapterwedavexamples') }}
-                </div>
-                <div
-                  v-if="a.type === 's3'"
-                  class="caption ps-8 mb-2">
-                  {{ t('DescriptionAdapters3examples') }}
-                </div>
                 <div class="caption ps-8 mb-5">
                   {{ a.description }}
                 </div>
@@ -1082,7 +1042,7 @@ export default {
       serverTestError: '',
       serverTestSuccessful: false,
       loginFlowError: '',
-      server: 'https://',
+      server: '',
       branch: 'main',
       region: 'us-east-1',
       bucket: '',
@@ -1135,7 +1095,7 @@ export default {
         {
           type: 'webdav',
           label: this.t('LabelAdapterwebdav'),
-          description: this.t('DescriptionAdapterwebdav'),
+          description: this.t('DescriptionKonodeSync'),
         },
       ],
     }
