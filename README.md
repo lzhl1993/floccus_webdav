@@ -1,3 +1,98 @@
+# Floccus WebDAV + Konode 手机版（个人分支）
+
+本仓库是 [Floccus](https://github.com/marcelklehr/floccus) 的 Android 定制分支，用于**只通过 WebDAV 与 Konode 浏览器扩展同步书签**，去除所有云服务依赖。
+
+## 功能
+
+- 只保留 **WebDAV** 存储后端，移除 Google Drive、Dropbox、Git、S3、Nextcloud Bookmarks、Linkwarden、Karakeep 等其他后端
+- 支持直接读取/写入 **Konode 书签格式**：
+  - 读取：`konode_mobile_sync.json`（Konode 浏览器扩展维护的合并快照）
+  - 写入：`konode_bookmarks_floccus-<uuid>.json`（符合 Konode 设备文件命名，Konode 浏览器自动发现并合并）
+  - 同时更新 `konode_mobile_sync.json`
+- 支持 Konode 删除墓碑：手机端删除书签会写入 `tombstones`，Konode 浏览器端也会同步删除
+- 支持与 Konode 相同的端到端加密：
+  - AES-256-GCM
+  - PBKDF2-SHA256 600,000 次迭代
+  - `base64(salt 16 + iv 12 + ciphertext)`
+- 手机端引导流程中文化，只保留 Quick setup，只同步书签
+- 书签文件夹列表后显示该文件夹（含子文件夹）内的书签数量，例如 `书签栏 (128)`
+
+## 下载安装
+
+- Release 页面：https://github.com/lzhl1993/floccus_webdav/releases
+- 下载最新 APK：
+  ```
+  floccus-webdav-konode-5.15.0-debug.apk
+  ```
+- 包名：`org.handmadeideas.floccus`
+- 最低 Android 版本：Android 7.0 (API 24)
+
+这是 debug 签名 APK，适合自用；如需上架应用商店，请自行配置 release 签名。
+
+## 使用步骤
+
+1. 先在电脑浏览器安装 Konode WebDAV 分支：
+   https://github.com/lzhl1993/konode_webdav/releases
+2. 在 Konode 设置中配置 WebDAV，并同步一次，确保 WebDAV 目录已有 `konode_mobile_sync.json`
+3. 打开手机 floccus，点击新增配置 → **快速设置**
+4. 选择「同步我的书签」→ WebDAV
+5. WebDAV 地址填写与 Konode **完全相同的同步目录**，例如：
+   ```
+   http://192.168.1.21:8080/konode/
+   ```
+6. 填写 WebDAV 用户名和密码
+7. 如需要加密，打开加密选项并填写与 Konode 相同的密码短语；不需要则保持关闭
+8. 创建配置后会自动首次同步
+9. 手机端新增/删除书签后，Konode 浏览器下次同步会自动读取并合并
+
+## 端到端加密注意
+
+- 浏览器和手机端必须填写**完全相同的密码短语**
+- 只开一边会导致另一边报解密失败/加密不一致
+- 切换加密/取消加密时建议两边同时操作：
+  - 取消加密：Konode 关闭 E2EE，手机端清空密码短语并保存，然后两边各同步一次
+  - 手机端即使书签内容没变，也会在密码状态变化后强制重写自己的 Konode 文件，避免 WebDAV 上残留旧的明文/密文文件
+- 密码短语不会上传，忘记后数据无法恢复
+
+## 同步时机说明
+
+手机端为了省电和省流量，没有后台定时轮询：
+
+- 本机新增/删除书签、修改文件夹、导入书签后：等待约 **7 秒** 无新操作后同步
+- 手动点击同步：立即同步
+- 开启「启动时同步」时：App 启动同步一次
+- 新建配置后：立即触发一次同步
+- 手机端**不会**自动定时拉取电脑端新增的书签；需要手动同步、做一次本地修改触发同步，或重新打开 App（开启启动同步时）
+- 外网且 WebDAV 为内网地址时会同步失败，本地数据不会丢失，回到局域网后再次触发同步即可补传
+
+## 注意事项
+
+- WebDAV 地址填到目标目录即可，末尾可有可无 `/`
+- 只支持 `http://` 内网地址或 `https://` 地址；Android 已允许明文 HTTP 以适配自建 NAS/WebDAV
+- 如果 Konode 尚未更新到带 `konode_mobile_sync.json` 的版本，手机首次读取会为空；请先升级 Konode 扩展并同步一次
+- 手机端主要面向书签同步；虽然底层仍保留部分 Floccus 代码，但界面已只提供 WebDAV 书签同步
+
+## 自行编译 APK
+
+环境要求：JDK 21、Android SDK（platform-tools、platforms;android-36、build-tools;36.0.0）。
+
+```bash
+cd floccus_webdav
+npm ci
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+产物路径：
+
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
 # ![](https://raw.githubusercontent.com/marcelklehr/floccus/master/icons/logo.png) Floccus
 
 ![](https://raw.githubusercontent.com/marcelklehr/floccus/develop/img/screen_chrome_wide.png)
