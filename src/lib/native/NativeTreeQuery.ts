@@ -49,10 +49,13 @@ export default class NativeTreeQuery {
    * Returns null if this account has no tree stored yet.
    */
   async getFolderTree(): Promise<TLocalFolder | null> {
-    const rows = await NativeDatabase.query(
-      'SELECT id, parent_id, title, position FROM folders WHERE account_id = ? ORDER BY position ASC, rowid ASC',
-      [this.accountId]
-    )
+    const [rows, bookmarkCounts] = await Promise.all([
+      NativeDatabase.query(
+        'SELECT id, parent_id, title, position FROM folders WHERE account_id = ? ORDER BY position ASC, rowid ASC',
+        [this.accountId]
+      ),
+      this.getBookmarkCounts(),
+    ])
     if (!rows.length) {
       return null
     }
@@ -63,6 +66,7 @@ export default class NativeTreeQuery {
 
     for (const row of rows) {
       const folder = this.hydrateFolder(row)
+      ;(folder as any).bookmarkCount = bookmarkCounts.get(String(row.id)) || 0
       folders.set(String(row.id), folder)
       if (row.parent_id === null || typeof row.parent_id === 'undefined') {
         root = folder
@@ -102,7 +106,7 @@ export default class NativeTreeQuery {
    * order they are stored in.
    */
   async getChildren(folderId: string | number): Promise<TLocalItem[]> {
-    const [folderRows, bookmarkRows] = await Promise.all([
+    const [folderRows, bookmarkRows, bookmarkCounts] = await Promise.all([
       NativeDatabase.query(
         'SELECT id, parent_id, title, position FROM folders WHERE account_id = ? AND parent_id = ? ORDER BY position ASC, rowid ASC',
         [this.accountId, folderId]
@@ -111,11 +115,16 @@ export default class NativeTreeQuery {
         'SELECT id, parent_id, title, url, tags, position FROM bookmarks WHERE account_id = ? AND parent_id = ? ORDER BY position ASC, rowid ASC',
         [this.accountId, folderId]
       ),
+      this.getBookmarkCounts(),
     ])
     // Positions are handed out per parent across both tables, so they order the
     // two result sets into one list of siblings
     return [
-      ...folderRows.map((row) => ({ position: row.position, item: this.hydrateFolder(row) as TLocalItem })),
+      ...folderRows.map((row) => {
+        const folder = this.hydrateFolder(row) as any
+        folder.bookmarkCount = bookmarkCounts.get(String(row.id)) || 0
+        return { position: row.position, item: folder as TLocalItem }
+      }),
       ...bookmarkRows.map((row) => ({ position: row.position, item: this.hydrateBookmark(row) as TLocalItem })),
     ]
       .sort((a, b) => a.position - b.position)
@@ -208,6 +217,31 @@ export default class NativeTreeQuery {
       folders: rankResults(folders, tags, terms),
       bookmarks: rankResults(bookmarks, tags, terms),
     }
+  }
+
+  /**
+   * Number of bookmarks under every folder, including nested folders.
+   * One query: `root_id` is each folder, `folder_id` walks its descendants.
+   */
+  private async getBookmarkCounts(): Promise<Map<string, number>> {
+    const rows = await NativeDatabase.query(
+      `WITH RECURSIVE descendants(root_id, folder_id) AS (
+        SELECT id, id FROM folders WHERE account_id = ?
+        UNION ALL
+        SELECT d.root_id, f.id FROM descendants d
+        JOIN folders f ON f.parent_id = d.folder_id AND f.account_id = ?
+      )
+      SELECT d.root_id AS root_id, COUNT(b.id) AS bookmark_count
+      FROM descendants d
+      JOIN bookmarks b ON b.parent_id = d.folder_id AND b.account_id = ?
+      GROUP BY d.root_id`,
+      [this.accountId, this.accountId, this.accountId]
+    )
+    const counts = new Map<string, number>()
+    for (const row of rows) {
+      counts.set(String(row.root_id), Number(row.bookmark_count) || 0)
+    }
+    return counts
   }
 
   private hydrateFolder(row: any): TLocalFolder {

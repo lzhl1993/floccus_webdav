@@ -18,7 +18,14 @@
     </v-list-item-avatar>
 
     <v-list-item-content>
-      <v-list-item-title>{{ item.title }}</v-list-item-title>
+      <v-list-item-title>
+        {{ item.title }}
+        <span
+          v-if="item.type === 'folder'"
+          class="folder-bookmark-count">
+          ({{ item.bookmarkCount || 0 }})
+        </span>
+      </v-list-item-title>
       <v-list-item-subtitle v-if="item.type === 'bookmark'">
         {{ item.url | hostname }}
       </v-list-item-subtitle>
@@ -187,5 +194,11 @@ export default {
 <style scoped>
 .tag-chip {
   height: 18px;
+}
+.folder-bookmark-count {
+  font-size: 0.78em;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.54);
+  margin-left: 4px;
 }
 </style>

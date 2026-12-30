@@ -317,7 +317,7 @@
                 :rules="[validateUrl]"
                 :label="t('LabelWebdavurl')"
                 :loading="isServerTestRunning"
-                :error-messages="serverTestError || serverisNotHttps" />
+                :error-messages="serverTestError" />
               <v-text-field
                 v-model="username"
                 :label="t('LabelUsername')" />
