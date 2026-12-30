@@ -135,11 +135,8 @@ export const actionsDefinition = {
     }
     return true
   },
-  async [actions.TEST_S3_SERVER]({commit, dispatch, state}, data) {
-    await dispatch(actions.REQUEST_NETWORK_PERMISSIONS)
-    const S3Adapter = (await import('../../lib/adapters/S3')).default
-    await new S3Adapter(data).testConnection()
-    return true
+  async [actions.TEST_S3_SERVER]() {
+    throw new Error('S3 storage is not available in this build')
   },
   async [actions.TEST_NEXTCLOUD_SERVER]({commit, dispatch, state}, rootUrl) {
     await dispatch(actions.REQUEST_NETWORK_PERMISSIONS)

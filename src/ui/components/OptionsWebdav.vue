@@ -49,23 +49,9 @@
             </v-icon>
           </template>
         </v-text-field>
-        <v-text-field
-          append-icon="mdi-file-document"
-          :value="bookmark_file"
-          :rules="[validateBookmarksFile]"
-          :label="t('LabelBookmarksfile')"
-          :hint="t('DescriptionBookmarksfile')"
-          :persistent-hint="true"
-          @input="$emit('update:bookmark_file', $event)" />
-        <OptionFileFolder
-          :value="bookmark_file_folder"
-          @input="$emit('update:bookmark_file_folder', $event)" />
         <OptionPassphrase
           :value="passphrase"
           @input="$emit('update:passphrase', $event)" />
-        <OptionFileType
-          :value="bookmark_file_type"
-          @input="$emit('update:bookmark_file_type', $event)" />
       </v-card-text>
     </v-card>
 
@@ -185,7 +171,6 @@
 </template>
 
 <script>
-import OptionFileFolder from './OptionFileFolder.vue'
 import OptionSyncInterval from './OptionSyncInterval'
 import OptionResetCache from './OptionResetCache'
 import OptionSyncStrategy from './OptionSyncStrategy'
@@ -197,7 +182,6 @@ import OptionClientCert from './OptionClientCert'
 import OptionAllowRedirects from './OptionAllowRedirects'
 import OptionDownloadLogs from './OptionDownloadLogs'
 import OptionAllowNetwork from './native/OptionAllowNetwork'
-import OptionFileType from './OptionFileType'
 import OptionExportBookmarks from './OptionExportBookmarks.vue'
 import OptionPassphrase from './OptionPassphrase.vue'
 import OptionAutoSync from './OptionAutoSync.vue'
@@ -208,7 +192,6 @@ import OptionNotifyOnly from './OptionNotifyOnly.vue'
 export default {
   name: 'OptionsWebdav',
   components: {
-    OptionFileFolder,
     OptionSyncOnStartup,
     OptionNotifyOnly,
     OptionSyncIntervalEnabled,
@@ -225,7 +208,6 @@ export default {
     OptionResetCache,
     OptionSyncInterval,
     OptionNestedSync,
-    OptionFileType,
     OptionPassphrase,
   },
   props: [

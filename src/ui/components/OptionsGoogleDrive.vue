@@ -245,18 +245,7 @@ export default {
       return !path.includes('/')
     },
     async authenticate() {
-      this.loginError = ''
-      const GoogleDriveAdapter = (
-        await import('../../lib/adapters/GoogleDrive')
-      ).default
-      try {
-        const { refresh_token, username } = await GoogleDriveAdapter.authorize()
-        this.authorized = true
-        this.$emit('update:refreshToken', refresh_token)
-        this.$emit('update:username', username)
-      } catch (e) {
-        this.loginError = this.t('DescriptionLoginfailed', [e.message])
-      }
+      this.loginError = this.t('DescriptionLoginfailed', ['Google Drive is not available in this build'])
     },
   },
 }

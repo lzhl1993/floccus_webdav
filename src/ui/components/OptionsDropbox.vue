@@ -245,17 +245,7 @@ export default {
       return !path.includes('/')
     },
     async authenticate() {
-      this.loginError = ''
-      const DropboxAdapter = (await import('../../lib/adapters/Dropbox'))
-        .default
-      try {
-        const { refresh_token, username } = await DropboxAdapter.authorize()
-        this.authorized = true
-        this.$emit('update:refreshToken', refresh_token)
-        this.$emit('update:username', username)
-      } catch (e) {
-        this.loginError = this.t('DescriptionLoginfailed', [e.message])
-      }
+      this.loginError = this.t('DescriptionLoginfailed', ['Dropbox is not available in this build'])
     },
   },
 }

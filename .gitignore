@@ -9,3 +9,5 @@ key.pem
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+*.apk

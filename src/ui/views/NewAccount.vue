@@ -352,12 +352,6 @@
               {{ t('LabelServersetup') }}
             </div>
             <v-form>
-              <v-select
-                :items="Object.keys(predefinedWebdavUrls)"
-                :label="t('LabelPredefinedwebdavurls')"
-                :placeholder="t('DescriptionPredefinedwebdavurls')"
-                persistent-placeholder
-                @change="server = predefinedWebdavUrls[$event]" />
               <v-text-field
                 v-model="server"
                 :rules="[validateUrl]"
@@ -687,25 +681,6 @@
               <v-text-field
                 v-model="serverFolder"
                 :label="t('LabelServerfolder')" />
-            </template>
-
-            <template v-if="adapter === 'webdav'">
-              <div
-                class="text-h6"
-                role="heading"
-                aria-level="3">
-                {{ t('LabelBookmarksfile') }}
-              </div>
-              <v-text-field
-                v-model="bookmark_file"
-                class="mb-2"
-                append-icon="mdi-file-document"
-                :rules="[validateBookmarksFile]"
-                :label="t('LabelBookmarksfile')"
-                :hint="t('DescriptionBookmarksfile')"
-                :persistent-hint="true" />
-              <OptionFileFolder v-model="bookmark_file_folder" />
-              <OptionFileType v-model="bookmark_file_type" />
             </template>
 
             <template v-if="adapter === 's3'">
@@ -1117,7 +1092,7 @@ export default {
       passphrase: '',
       refreshToken: '',
       bookmark_file: 'bookmarks.xbel',
-      bookmark_file_type: 'xbel',
+      bookmark_file_type: 'konode',
       bookmark_file_folder: '',
       serverFolder: 'Floccus',
       serverRoot: '',
@@ -1136,7 +1111,7 @@ export default {
       clickCountEnabled: false,
       includeCredentials: false,
       label: '',
-      adapter: 'nextcloud-bookmarks',
+      adapter: 'webdav',
       predefinedWebdavUrls: {
         'Custom Server URL': 'https://',
         '1&1 Online-Speicher (DSL)': 'https://sd2dav.1und1.de/',
@@ -1158,44 +1133,9 @@ export default {
       },
       adapters: [
         {
-          type: 'nextcloud-bookmarks',
-          label: this.t('LabelAdapternextcloudfolders'),
-          description: this.t('DescriptionAdapternextcloudfolders'),
-        },
-        {
-          type: 'linkwarden',
-          label: this.t('LabelAdapterlinkwarden'),
-          description: this.t('DescriptionAdapterlinkwarden'),
-        },
-        {
-          type: 'karakeep',
-          label: this.t('LabelAdapterKarakeep'),
-          description: this.t('DescriptionAdapterKarakeep'),
-        },
-        {
           type: 'webdav',
           label: this.t('LabelAdapterwebdav'),
           description: this.t('DescriptionAdapterwebdav'),
-        },
-        {
-          type: 's3',
-          label: this.t('LabelAdapters3'),
-          description: this.t('DescriptionAdapters3'),
-        },
-        {
-          type: 'git',
-          label: this.t('LabelAdaptergit'),
-          description: this.t('DescriptionAdaptergit'),
-        },
-        {
-          type: 'google-drive',
-          label: this.t('LabelAdaptergoogledrive'),
-          description: this.t('DescriptionAdaptergoogledrive'),
-        },
-        {
-          type: 'dropbox',
-          label: this.t('LabelAdapterdropbox'),
-          description: this.t('DescriptionAdapterdropbox'),
         },
       ],
     }
@@ -1281,10 +1221,7 @@ export default {
       } else if (this.adapter === 'linkwarden' || this.adapter === 'karakeep') {
         items.push({ label: this.t('LabelServerfolder'), value: this.serverFolder })
       } else {
-        items.push({ label: this.t('LabelBookmarksfile'), value: this.bookmark_file })
-        if (this.bookmark_file_folder) {
-          items.push({ label: this.t('LabelFileFolder'), value: this.bookmark_file_folder })
-        }
+        items.push({ label: this.t('LabelWebdavurl'), value: this.server })
       }
       if (this.isBrowser) {
         items.push({
@@ -1378,7 +1315,7 @@ export default {
     if (isQuick) {
       this.useCase = context.useCase
     }
-    this.adapter = 'nextcloud-bookmarks'
+    this.adapter = 'webdav'
     this.server = pendingLoginFlow.server
     this.serverTestSuccessful = true
     this.currentStep = this.stepOf('login')
@@ -1436,7 +1373,7 @@ export default {
     async applyQuickDefaults() {
       Object.assign(this, getQuickServerLocation(this.useCase, this.adapter, this.deviceName))
       Object.assign(this, getQuickSyncBehavior(this.useCase, this.isBrowser))
-      this.bookmark_file_type = 'xbel'
+      this.bookmark_file_type = 'konode'
       this.syncInterval = 15
       this.notifyOnly = false
       this.notificationsEnabled = false
@@ -1621,36 +1558,13 @@ export default {
       if (this.isBrowser) {
         await this.$store.dispatch(actions.REQUEST_NETWORK_PERMISSIONS)
       }
-      const GoogleDriveAdapter = (
-        await import('../../lib/adapters/GoogleDrive')
-      ).default
-      this.loginFlowError = ''
-      try {
-        const { refresh_token, username } = await GoogleDriveAdapter.authorize()
-        this.authorized = true
-        this.refreshToken = refresh_token
-        this.username = username
-        this.currentStep++
-      } catch (e) {
-        this.loginFlowError = this.t('DescriptionLoginfailed', [e.message])
-      }
+      this.loginFlowError = this.t('DescriptionLoginfailed', ['Google Drive is not available in this build'])
     },
     async loginDropbox() {
       if (this.isBrowser) {
         await this.$store.dispatch(actions.REQUEST_NETWORK_PERMISSIONS)
       }
-      const DropboxAdapter = (await import('../../lib/adapters/Dropbox'))
-        .default
-      this.loginFlowError = ''
-      try {
-        const { refresh_token, username } = await DropboxAdapter.authorize()
-        this.authorized = true
-        this.refreshToken = refresh_token
-        this.username = username
-        this.currentStep++
-      } catch (e) {
-        this.loginFlowError = this.t('DescriptionLoginfailed', [e.message])
-      }
+      this.loginFlowError = this.t('DescriptionLoginfailed', ['Dropbox is not available in this build'])
     },
     onFlowStart() {
       return this.runLoginFlow(actions.START_LOGIN_FLOW)

@@ -33,7 +33,6 @@ import {
   ServersideDeletionFailsafeError, UnsupportedItemError
 } from '../../errors/Error'
 
-import NextcloudBookmarksAdapter from '../adapters/NextcloudBookmarks'
 import { yieldToEventLoop } from '../yieldToEventLoop'
 import { isTest } from '../isTest'
 import type { IContinuationDiffUpdate, IContinuationUpdate, TContinuationMember } from '../Continuation'
@@ -1172,10 +1171,6 @@ export default class SyncProcess {
           `Ignoring ${ignored.length} local bookmarks the server does not accept:`,
           ignored.map((bm) => ({ id: bm.id, title: bm.title, url: bm.url }))
         )
-      }
-      if (this.server instanceof NextcloudBookmarksAdapter) {
-        Logger.log('Filtering out duplicate bookmarks')
-        await this.filterOutDuplicatesInTheSameFolder(localTreeRoot)
       }
       this.localTreeRoot = localTreeRoot
     }

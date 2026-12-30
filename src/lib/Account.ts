@@ -35,16 +35,8 @@ import {
 
 declare const IS_BROWSER: boolean
 
-// register Adapters
-AdapterFactory.register('linkwarden', async() => (await import('./adapters/Linkwarden')).default)
-AdapterFactory.register('karakeep', async() => (await import('./adapters/Karakeep')).default)
-AdapterFactory.register('nextcloud-folders', async() => (await import('./adapters/NextcloudBookmarks')).default)
-AdapterFactory.register('nextcloud-bookmarks', async() => (await import('./adapters/NextcloudBookmarks')).default)
+// register Adapters (WebDAV only; fakes are kept for the node test suite)
 AdapterFactory.register('webdav', async() => (await import('./adapters/WebDav')).default)
-AdapterFactory.register('git', async() => (await import('./adapters/Git')).default)
-AdapterFactory.register('google-drive', async() => (await import('./adapters/GoogleDrive')).default)
-AdapterFactory.register('dropbox', async() => (await import('./adapters/Dropbox')).default)
-AdapterFactory.register('s3', async() => (await import('./adapters/S3')).default)
 AdapterFactory.register('fake', async() => (await import('./adapters/Fake')).default)
 AdapterFactory.register(
   'fake-nc-bookmarks',

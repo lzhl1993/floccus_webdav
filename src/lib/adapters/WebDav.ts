@@ -6,6 +6,7 @@ import { Base64 } from 'js-base64'
 import Crypto from '../Crypto'
 import {
   AuthenticationError,
+  DecryptionError,
   FileUnreadableError,
   HttpError, CancelledSyncError,
   LockFileError, MissingPermissionsError,
@@ -16,6 +17,13 @@ import { CapacitorHttp as Http } from '@capacitor/core'
 import Html from '../serializers/Html'
 import { IDeserializedFile } from '../interfaces/Serializer'
 import { Folder, TItemLocation } from '../Tree'
+import {
+  buildKonodePacket,
+  konodePayloadToFolder,
+  parseKonodePacket,
+  type KonodePacket,
+  type KonodePreviousState,
+} from '../serializers/Konode'
 
 declare const IS_BROWSER: boolean
 
@@ -34,12 +42,18 @@ export default class WebDavAdapter extends CachingAdapter {
   private committed = false
   // Write the file even if the tree hash didn't change, see mustPersistDerivedIds
   private alwaysUpload = false
+  private konodePrevious: KonodePreviousState | null = null
   constructor(server) {
     super(server)
     this.server = server
     this.locked = false
     this.ended = true
     this.lockingInterval = null
+    if (this.server.type === 'webdav' && this.server.bookmark_file_type === 'konode' && !this.server.konode_device_id) {
+      this.server.konode_device_id = 'floccus-' + (typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : Math.random().toString(36).slice(2) + Date.now().toString(36))
+    }
   }
 
   static getDefaultValues() {
@@ -51,7 +65,8 @@ export default class WebDavAdapter extends CachingAdapter {
       bookmark_file: 'bookmarks.xbel',
       // the folder of the file to sync instead of all of it: a path like '/a/b'
       bookmark_file_folder: '',
-      bookmark_file_type: 'xbel',
+      bookmark_file_type: 'konode',
+      konode_device_id: '',
       includeCredentials: false,
       allowRedirects: false,
       passphrase: '',
@@ -82,11 +97,22 @@ export default class WebDavAdapter extends CachingAdapter {
     this.cancelCallback && this.cancelCallback()
   }
 
+  getKonodeFixedURL() {
+    return this.normalizeServerURL(this.server.url) + 'konode_mobile_sync.json'
+  }
+
   getBookmarkURL() {
+    if (this.server.bookmark_file_type === 'konode') {
+      const id = this.server.konode_device_id || 'floccus'
+      return this.normalizeServerURL(this.server.url) + `konode_bookmarks_${id}.json`
+    }
     return this.normalizeServerURL(this.server.url) + this.server.bookmark_file
   }
 
   getBookmarkLockURL() {
+    if (this.server.bookmark_file_type === 'konode') {
+      return this.normalizeServerURL(this.server.url) + '.floccus-konode.lock'
+    }
     return this.getBookmarkURL() + '.lock'
   }
 
@@ -208,7 +234,54 @@ export default class WebDavAdapter extends CachingAdapter {
     }
   }
 
+  async pullKonodeFromServer() {
+    // Read the merged snapshot the Konode extension publishes. If it is not there
+    // yet (e.g. the extension has not synced since it was updated), fall back to
+    // this mobile profile's own Konode file from the previous sync.
+    const fixedUrl = this.getKonodeFixedURL()
+    let response = await this.downloadFile(fixedUrl)
+    if (response.status === 404) {
+      response = await this.downloadFile(this.getBookmarkURL())
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthenticationError()
+    }
+    if (response.status === 404) {
+      this.resetCache()
+      this.konodePrevious = null
+      return response
+    }
+    if (response.status !== 200) {
+      throw new HttpError(response.status, 'GET')
+    }
+    let packet: KonodePacket
+    try {
+      packet = typeof response.data === 'string' ? JSON.parse(response.data) : response.data
+    } catch (e) {
+      throw new FileUnreadableError()
+    }
+    let parsed
+    try {
+      parsed = await parseKonodePacket(packet, this.server.passphrase || undefined)
+    } catch (e) {
+      Logger.log('Konode packet could not be read: ' + e.message)
+      if (/encrypt|decrypt|passphrase/i.test(e.message || '')) {
+        throw new DecryptionError()
+      }
+      throw new FileUnreadableError()
+    }
+    const { tree, highestId } = konodePayloadToFolder(parsed.payload)
+    this.highestId = highestId
+    this.konodePrevious = parsed.previous
+    this.loadFileTree(tree)
+    this.alwaysUpload = false
+    return response
+  }
+
   async pullFromServer() {
+    if (this.server.bookmark_file_type === 'konode') {
+      return this.pullKonodeFromServer()
+    }
     const fullUrl = this.getBookmarkURL()
 
     const response = await this.downloadFile(fullUrl)
@@ -308,7 +381,7 @@ export default class WebDavAdapter extends CachingAdapter {
       }
     }
 
-    if (this.server.bookmark_file[0] === '/') {
+    if ((this.server.bookmark_file || '')[0] === '/') {
       throw new SlashError()
     }
 
@@ -357,6 +430,7 @@ export default class WebDavAdapter extends CachingAdapter {
     Logger.log('onSyncCommit')
     const alwaysUploadBefore = this.alwaysUpload
     const initialTreeHashBefore = this.initialTreeHash
+    const konodePreviousBefore = this.konodePrevious
     const treeBefore = this.bookmarksCache
 
     try {
@@ -366,6 +440,27 @@ export default class WebDavAdapter extends CachingAdapter {
         this.alwaysUpload = false
         const fullUrl = this.getBookmarkURL()
         const fileTree = this.getFileTree()
+        if (this.server.bookmark_file_type === 'konode') {
+          const packet = await buildKonodePacket(fileTree, {
+            deviceId: this.server.konode_device_id || 'floccus',
+            deviceLabel: this.server.label || this.server.username || 'Floccus Mobile',
+            passphrase: this.server.passphrase || undefined,
+            previous: this.konodePrevious,
+          })
+          await this.uploadBookmarkFile(fullUrl, 'application/json', packet)
+          try {
+            await this.uploadFile(this.getKonodeFixedURL(), 'application/json', packet)
+          } catch (e) {
+            Logger.log('Could not update konode_mobile_sync.json: ' + e.message)
+          }
+          this.onFileWritten()
+          // Rebuild the deletion baseline from what was just written.
+          const parsedWritten = await parseKonodePacket(JSON.parse(packet) as KonodePacket, this.server.passphrase || undefined)
+          this.konodePrevious = parsedWritten.previous
+          this.initialTreeHash = newTreeHash
+          this.committed = true
+          return newTreeHash
+        }
         let xbel = this.server.bookmark_file_type === 'xbel' ? createXBEL(fileTree, this.highestId) : createHTML(fileTree, this.highestId)
         if (this.server.passphrase) {
           const salt = Crypto.bufferToHexstr(Crypto.getRandomBytes(64))
@@ -383,6 +478,7 @@ export default class WebDavAdapter extends CachingAdapter {
     } catch (e) {
       this.alwaysUpload = alwaysUploadBefore
       this.initialTreeHash = initialTreeHashBefore
+      this.konodePrevious = konodePreviousBefore
       this.bookmarksCache = treeBefore
       throw e
     }
@@ -509,7 +605,7 @@ export default class WebDavAdapter extends CachingAdapter {
       if (e instanceof HttpError && e.status === 409) {
         Logger.log('MOVE failed with 409, destination may already exist. Deleting destination and retrying MOVE.')
         await this.deleteBookmarkFile(destinationUrl)
-        return await move()
+        return move()
       }
       throw e
     }

@@ -20,10 +20,10 @@ export const QUICK_USE_CASES: TQuickUseCase[] = ['bookmarks', 'tabs', 'tabsBacku
 /** The use cases that sync this browser's tabs (and so exist in the browser only) */
 export const TAB_USE_CASES: TQuickUseCase[] = ['tabs', 'tabsBackup', 'tabsByHand']
 
-const ALL_SERVICES = ['nextcloud-bookmarks', 'linkwarden', 'karakeep', 'webdav', 's3', 'git', 'google-drive', 'dropbox']
+const ALL_SERVICES = ['webdav']
 
 /** The file services that can encrypt their file with a passphrase (git can't) */
-export const ENCRYPTABLE_SERVICES = ['webdav', 's3', 'google-drive', 'dropbox']
+export const ENCRYPTABLE_SERVICES = ['webdav']
 
 /**
  * The tabs that all devices share ("tabs", "tabsByHand"): every top-level
